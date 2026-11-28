@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0f0d">
+<title>سیگنال بیت‌کوین</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0f0d;--ink:#ecefe6;--muted:#7d8c85;--long:#5fe0a6;--short:#ff7a66;--brass:#e0b865;--rule:rgba(236,239,230,.09)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg)}
+body{color:var(--ink);font-family:Vazirmatn,Tahoma,sans-serif;line-height:1.8;-webkit-font-smoothing:antialiased}
+.wrap{max-width:520px;margin:0 auto;padding:max(22px,env(safe-area-inset-top)) 20px max(36px,env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-bottom:18px;border-bottom:1px solid var(--rule)}
+h1{font-size:19px;font-weight:800;margin:0}
+.meta{font-size:12px;color:var(--muted);margin-top:2px}
+.price{direction:ltr;text-align:left;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.hero{padding:34px 0 28px;animation:up .7s cubic-bezier(.2,.7,.2,1) both}
+.dir{font-size:56px;font-weight:800;line-height:1.1;margin:0}
+.short .dir{color:var(--short)}
+.long .dir{color:var(--long)}
+.none .dir{color:var(--muted)}
+.msg{font-size:14px;color:#a7b3ac;margin:6px 0 0}
+.ladder{position:relative;height:96px;margin-top:30px;direction:ltr}
+.track{position:absolute;left:0;right:0;top:50px;height:2px;background:linear-gradient(90deg,var(--long),var(--rule) 50%,var(--short));border-radius:2px}
+.mk{position:absolute;top:0;transform:translateX(-50%);text-align:center;font-size:11px;color:var(--muted);white-space:nowrap}
+.mk strong{display:block;font-size:15px;color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+.mk.entry strong{color:var(--brass)}
+.tick{position:absolute;top:44px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid var(--ink);transform:translateX(-50%)}
+.tick.entry{border-color:var(--brass);background:var(--brass);box-shadow:0 0 16px rgba(224,184,101,.55)}
+section{padding:22px 0;border-top:1px solid var(--rule)}
+h2{font-size:13px;font-weight:600;color:var(--muted);margin:0 0 14px}
+.bias{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
+.bias div small{display:block;font-size:12px;color:var(--muted)}
+.bias div span{display:block;font-size:16px;font-weight:700;margin-top:2px}
+.bias .up span{color:var(--long)}
+.bias .dn span{color:var(--short)}
+.zone{font-size:12px;color:var(--muted);margin-top:14px;direction:ltr;text-align:right}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0;border-top:1px solid var(--rule);font-size:14px}
+li:first-child{border-top:0}
+li .d{font-size:12px;color:var(--muted);direction:ltr;font-variant-numeric:tabular-nums}
+.foot{font-size:12px;color:var(--muted);margin-top:26px;line-height:1.9;text-align:center}
+button{font:inherit;font-size:14px;color:var(--brass);background:none;border:1px solid rgba(224,184,101,.4);border-radius:12px;padding:8px 22px;cursor:pointer;margin-top:10px}
+button:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){.hero{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>سیگنال بیت‌کوین</h1>
+      <div class="meta" id="meta">در حال بارگذاری…</div>
+    </div>
+    <div class="price" id="price">—</div>
+  </header>
+
+  <div class="hero none" id="hero">
+    <p class="dir" id="dir">—</p>
+    <p class="msg" id="msg"></p>
+    <div class="ladder" id="ladder"></div>
+  </div>
+
+  <section>
+    <h2>روند بازار</h2>
+    <div class="bias" id="bias"></div>
+    <div class="zone" id="zone"></div>
+  </section>
+
+  <section>
+    <h2>تاریخچه‌ی سیگنال‌ها</h2>
+    <ul id="hist"></ul>
+  </section>
+
+  <div class="foot">
+    این ابزار تحلیل آموزشی است و تضمین سود ندارد.<br>
+    <button id="refresh">بروزرسانی</button>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmt = n => (n == null || isNaN(n)) ? '—' : Math.round(n).toLocaleString('en-US');
+const LABEL = { long: 'خرید', short: 'فروش', none: 'بدون سیگنال' };
+const BIAS = { 1: ['صعودی', 'up'], '-1': ['نزولی', 'dn'], 0: ['خنثی', ''] };
+const REASON = {
+  'D1 and H4 disagree': 'روند D1 و H4 هم‌جهت نیستند. فعلاً وارد معامله نشو.',
+  'price outside zones': 'روند مشخص است، ولی قیمت هنوز به ناحیه‌ی ورود نرسیده.'
+};
+
+function render(s) {
+  const st = LABEL[s.state] ? s.state : 'none';
+  $('meta').textContent = 'بروزرسانی ' + s.generated_at + ' UTC';
+  $('price').textContent = '$' + fmt(s.price);
+  $('hero').className = 'hero ' + st;
+  $('dir').textContent = LABEL[st];
+  $('msg').textContent = st === 'none'
+    ? (REASON[s.reason] || 'فعلاً سیگنالی نیست.')
+    : 'قیمت داخل یک ناحیه‌ی ' + s.zone[2] + ' در جهت روند است.';
+
+  const ladder = $('ladder');
+  if (st === 'none') {
+    ladder.style.display = 'none';
+  } else {
+    ladder.style.display = 'block';
+    const v = [s.tp, s.entry, s.sl].sort((a, b) => a - b);
+    const pad = (v[2] - v[0]) * 0.15;
+    const lo = v[0] - pad, hi = v[2] + pad;
+    const P = x => (x - lo) / (hi - lo) * 100;
+    ladder.innerHTML = '<div class="track"></div>' +
+      `<div class="tick entry" style="left:${P(s.entry)}%"></div>` +
+      [['هدف ۱:۲', s.tp, ''], ['ورود', s.entry, 'entry'], ['حد ضرر', s.sl, '']]
+        .map(([a, b, c]) => `<div class="mk ${c}" style="left:${P(b)}%"><strong>${fmt(b)}</strong>${a}</div>`).join('');
+  }
+
+  const b = s.bias || {};
+  $('bias').innerHTML = ['D1', 'H4', 'H1'].map(t => {
+    const [txt, k] = BIAS[b[t]] || BIAS[0];
+    return `<div class="${k}"><small>${t}</small><span>${txt}</span></div>`;
+  }).join('');
+  $('zone').textContent = s.zone ? 'ناحیه‌ی فعال: ' + fmt(s.zone[0]) + ' تا ' + fmt(s.zone[1]) : '';
+}
+
+function renderHistory(rows) {
+  $('hist').innerHTML = rows.length
+    ? rows.slice().reverse().slice(0, 20).map(r =>
+        `<li><span>${LABEL[r.state] || ''} · ${fmt(r.entry)}</span><span class="d">${r.generated_at}</span></li>`).join('')
+    : '<li><span>هنوز سیگنالی ثبت نشده</span></li>';
+}
+
+async function load() {
+  try {
+    const s = await (await fetch('signal.json?t=' + Date.now())).json();
+    render(s);
+  } catch (e) {
+    $('meta').textContent = 'خطا در خواندن داده';
+  }
+  try {
+    const t = await (await fetch('history.jsonl?t=' + Date.now())).text();
+    renderHistory(t.trim().split('\n').filter(Boolean).map(l => JSON.parse(l)));
+  } catch (e) {
+    $('hist').innerHTML = '<li><span>تاریخچه در دسترس نیست</span></li>';
+  }
+}
+$('refresh').onclick = load;
+load();
+</script>
+</body>
+  </html>
