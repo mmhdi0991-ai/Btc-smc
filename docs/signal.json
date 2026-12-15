@@ -1,17 +1,21 @@
 {
-  "price": 46826.42,
+  "price": 45360.05,
   "bias": {
     "D1": -1,
-    "H4": 1,
+    "H4": -1,
     "H1": -1
   },
-  "state": "none",
-  "entry": null,
-  "sl": null,
-  "tp": null,
-  "zone": null,
-  "reason": "D1 and H4 disagree",
+  "state": "short",
+  "entry": 45360.05,
+  "sl": 45636.4909,
+  "tp": 44807.168200000015,
+  "zone": [
+    45292.45,
+    45590.9,
+    "FVG"
+  ],
+  "reason": "ok",
   "symbol": "BTCUSDT",
-  "last_candle": 1797249600000,
-  "generated_at": "2026-12-14 13:56Z"
+  "last_candle": 1797357600000,
+  "generated_at": "2026-12-15 19:29Z"
 }
