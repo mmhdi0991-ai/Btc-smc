@@ -1,5 +1,5 @@
 {
-  "price": 46503.28,
+  "price": 45683.58,
   "bias": {
     "D1": -1,
     "H4": 1,
@@ -12,6 +12,6 @@
   "zone": null,
   "reason": "D1 and H4 disagree",
   "symbol": "BTCUSDT",
-  "last_candle": 1797735600000,
-  "generated_at": "2026-12-20 04:51Z"
+  "last_candle": 1797825600000,
+  "generated_at": "2026-12-21 05:26Z"
 }
